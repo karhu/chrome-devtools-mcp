@@ -23,6 +23,7 @@ import {
   SetLevelRequestSchema,
 } from './third_party/index.js';
 import {ToolCategory} from './tools/categories.js';
+import {buildCompactTool} from './tools/compact.js';
 import type {ToolDefinition} from './tools/ToolDefinition.js';
 import {tools} from './tools/tools.js';
 
@@ -169,8 +170,19 @@ function registerTool(tool: ToolDefinition): void {
   );
 }
 
-for (const tool of tools) {
-  registerTool(tool);
+if (args.compact) {
+  // Register single unified tool
+  const compactTool = buildCompactTool({
+    categoryEmulation: args.categoryEmulation !== false,
+    categoryPerformance: args.categoryPerformance !== false,
+    categoryNetwork: args.categoryNetwork !== false,
+  });
+  registerTool(compactTool);
+} else {
+  // Register individual tools (existing behavior)
+  for (const tool of tools) {
+    registerTool(tool);
+  }
 }
 
 await loadIssueDescriptions();
