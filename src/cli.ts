@@ -178,6 +178,11 @@ export const cliOptions = {
     default: true,
     describe: 'Set to false to exclude tools related to network.',
   },
+  compact: {
+    type: 'boolean',
+    default: false,
+    describe: 'Expose all tools as a single unified tool for reduced token usage.',
+  },
 } satisfies Record<string, YargsOptions>;
 
 export function parseArguments(version: string, argv = process.argv) {
@@ -242,6 +247,7 @@ export function parseArguments(version: string, argv = process.argv) {
         '$0 --auto-connect --channel=canary',
         'Connect to a canary Chrome instance (Chrome 145+) running instead of launching a new instance',
       ],
+      ['$0 --compact', 'Expose all tools as a single unified tool'],
     ]);
 
   return yargsInstance
