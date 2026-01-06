@@ -181,7 +181,8 @@ export const cliOptions = {
   compact: {
     type: 'boolean',
     default: false,
-    describe: 'Expose all tools as a single unified tool for reduced token usage.',
+    describe:
+      'Expose all tools as a single unified tool for reduced token usage.',
   },
 } satisfies Record<string, YargsOptions>;
 

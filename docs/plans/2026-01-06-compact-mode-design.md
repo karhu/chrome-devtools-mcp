@@ -10,17 +10,17 @@ Based on the [Streamlinear approach](https://blog.fsck.com/2025/12/27/streamline
 
 ## Design Decisions
 
-| Decision | Choice |
-|----------|--------|
-| Action structure | Flat list (26 actions as discriminators) |
-| Schema approach | Strict per-action with `z.discriminatedUnion` |
-| Shared params | Inline spread composition |
-| Documentation | Minimal description + `help` action |
-| Help filtering | Single comprehensive (no filtering) |
-| CLI flag | `--compact` |
-| Tool name | `chrome_devtools` |
-| Handler reuse | Dispatch to existing handlers |
-| Category flags | Dynamically filter schema/description/help |
+| Decision         | Choice                                        |
+| ---------------- | --------------------------------------------- |
+| Action structure | Flat list (26 actions as discriminators)      |
+| Schema approach  | Strict per-action with `z.discriminatedUnion` |
+| Shared params    | Inline spread composition                     |
+| Documentation    | Minimal description + `help` action           |
+| Help filtering   | Single comprehensive (no filtering)           |
+| CLI flag         | `--compact`                                   |
+| Tool name        | `chrome_devtools`                             |
+| Handler reuse    | Dispatch to existing handlers                 |
+| Category flags   | Dynamically filter schema/description/help    |
 
 ## Architecture
 
@@ -49,13 +49,17 @@ Based on the [Streamlinear approach](https://blog.fsck.com/2025/12/27/streamline
 ### Shared Parameter Fragments
 
 ```typescript
-const uidParam = { uid: z.string().describe("Element uid from snapshot") };
-const timeoutParam = { timeout: z.number().int().optional().describe("Max wait time in ms") };
+const uidParam = {uid: z.string().describe('Element uid from snapshot')};
+const timeoutParam = {
+  timeout: z.number().int().optional().describe('Max wait time in ms'),
+};
 const paginationParams = {
   pageSize: z.number().int().positive().optional(),
   pageIdx: z.number().int().min(0).optional(),
 };
-const filePathParam = { filePath: z.string().optional().describe("Path to save output") };
+const filePathParam = {
+  filePath: z.string().optional().describe('Path to save output'),
+};
 ```
 
 ### Discriminated Union
@@ -90,9 +94,9 @@ const actionHandlers: Record<string, ToolDefinition> = {
 export async function handleCompactTool(
   params: z.infer<typeof CompactSchema>,
   response: Response,
-  context: Context
+  context: Context,
 ): Promise<void> {
-  if (params.action === "help") {
+  if (params.action === 'help') {
     response.appendResponseLine(getHelpText());
     return;
   }
@@ -102,7 +106,7 @@ export async function handleCompactTool(
     throw new Error(`Unknown action: ${params.action}`);
   }
 
-  await tool.handler({ params }, response, context);
+  await tool.handler({params}, response, context);
 }
 ```
 
@@ -170,11 +174,13 @@ compact: {
 
 ```typescript
 if (args.compact) {
-  registerTool(buildCompactTool({
-    categoryEmulation: args.categoryEmulation,
-    categoryPerformance: args.categoryPerformance,
-    categoryNetwork: args.categoryNetwork,
-  }));
+  registerTool(
+    buildCompactTool({
+      categoryEmulation: args.categoryEmulation,
+      categoryPerformance: args.categoryPerformance,
+      categoryNetwork: args.categoryNetwork,
+    }),
+  );
 } else {
   for (const tool of tools) {
     registerTool(tool);

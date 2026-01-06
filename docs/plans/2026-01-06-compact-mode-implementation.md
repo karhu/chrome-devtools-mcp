@@ -13,6 +13,7 @@
 ## Task 1: Add CLI Option
 
 **Files:**
+
 - Modify: `src/cli.ts:166-181`
 
 **Step 1: Add the compact option to cliOptions**
@@ -52,6 +53,7 @@ git commit -m "feat: add --compact CLI option"
 ## Task 2: Create Compact Schema File
 
 **Files:**
+
 - Create: `src/tools/compact.ts`
 
 **Step 1: Create the file with shared param fragments and action schemas**
@@ -85,7 +87,11 @@ import type {ToolDefinition, Context, Response} from './ToolDefinition.js';
 // ============================================================================
 
 const uidParam = {
-  uid: zod.string().describe('The uid of an element on the page from the page content snapshot'),
+  uid: zod
+    .string()
+    .describe(
+      'The uid of an element on the page from the page content snapshot',
+    ),
 };
 
 const timeoutParam = {
@@ -93,7 +99,9 @@ const timeoutParam = {
     .number()
     .int()
     .optional()
-    .describe('Maximum wait time in milliseconds. If set to 0, the default timeout will be used.'),
+    .describe(
+      'Maximum wait time in milliseconds. If set to 0, the default timeout will be used.',
+    ),
 };
 
 const paginationParams = {
@@ -108,14 +116,18 @@ const paginationParams = {
     .int()
     .min(0)
     .optional()
-    .describe('Page number to return (0-based). When omitted, returns the first page.'),
+    .describe(
+      'Page number to return (0-based). When omitted, returns the first page.',
+    ),
 };
 
 const filePathParam = {
   filePath: zod
     .string()
     .optional()
-    .describe('The absolute path, or a path relative to the current working directory, to save the output to instead of attaching it to the response.'),
+    .describe(
+      'The absolute path, or a path relative to the current working directory, to save the output to instead of attaching it to the response.',
+    ),
 };
 
 // ============================================================================
@@ -123,20 +135,58 @@ const filePathParam = {
 // ============================================================================
 
 const FILTERABLE_RESOURCE_TYPES: readonly [ResourceType, ...ResourceType[]] = [
-  'document', 'stylesheet', 'image', 'media', 'font', 'script', 'texttrack',
-  'xhr', 'fetch', 'prefetch', 'eventsource', 'websocket', 'manifest',
-  'signedexchange', 'ping', 'cspviolationreport', 'preflight', 'fedcm', 'other',
+  'document',
+  'stylesheet',
+  'image',
+  'media',
+  'font',
+  'script',
+  'texttrack',
+  'xhr',
+  'fetch',
+  'prefetch',
+  'eventsource',
+  'websocket',
+  'manifest',
+  'signedexchange',
+  'ping',
+  'cspviolationreport',
+  'preflight',
+  'fedcm',
+  'other',
 ];
 
 type ConsoleResponseType = ConsoleMessageType | 'issue';
-const FILTERABLE_MESSAGE_TYPES: [ConsoleResponseType, ...ConsoleResponseType[]] = [
-  'log', 'debug', 'info', 'error', 'warn', 'dir', 'dirxml', 'table', 'trace',
-  'clear', 'startGroup', 'startGroupCollapsed', 'endGroup', 'assert', 'profile',
-  'profileEnd', 'count', 'timeEnd', 'verbose', 'issue',
+const FILTERABLE_MESSAGE_TYPES: [
+  ConsoleResponseType,
+  ...ConsoleResponseType[],
+] = [
+  'log',
+  'debug',
+  'info',
+  'error',
+  'warn',
+  'dir',
+  'dirxml',
+  'table',
+  'trace',
+  'clear',
+  'startGroup',
+  'startGroupCollapsed',
+  'endGroup',
+  'assert',
+  'profile',
+  'profileEnd',
+  'count',
+  'timeEnd',
+  'verbose',
+  'issue',
 ];
 
 const throttlingOptions: [string, ...string[]] = [
-  'No emulation', 'Offline', ...Object.keys(PredefinedNetworkConditions),
+  'No emulation',
+  'Offline',
+  ...Object.keys(PredefinedNetworkConditions),
 ];
 
 // ============================================================================
@@ -145,15 +195,18 @@ const throttlingOptions: [string, ...string[]] = [
 
 const actionSchemas = [
   // Help action
-  zod.object({ action: zod.literal('help') }),
+  zod.object({action: zod.literal('help')}),
 
   // Input actions
   zod.object({
     action: zod.literal('click'),
     ...uidParam,
-    dblClick: zod.boolean().optional().describe('Set to true for double clicks. Default is false.'),
+    dblClick: zod
+      .boolean()
+      .optional()
+      .describe('Set to true for double clicks. Default is false.'),
   }),
-  zod.object({ action: zod.literal('hover'), ...uidParam }),
+  zod.object({action: zod.literal('hover'), ...uidParam}),
   zod.object({
     action: zod.literal('fill'),
     ...uidParam,
@@ -166,10 +219,14 @@ const actionSchemas = [
   }),
   zod.object({
     action: zod.literal('fill_form'),
-    elements: zod.array(zod.object({
-      uid: zod.string().describe('The uid of the element to fill out'),
-      value: zod.string().describe('Value for the element'),
-    })).describe('Elements from snapshot to fill out.'),
+    elements: zod
+      .array(
+        zod.object({
+          uid: zod.string().describe('The uid of the element to fill out'),
+          value: zod.string().describe('Value for the element'),
+        }),
+      )
+      .describe('Elements from snapshot to fill out.'),
   }),
   zod.object({
     action: zod.literal('upload_file'),
@@ -178,20 +235,37 @@ const actionSchemas = [
   }),
   zod.object({
     action: zod.literal('press_key'),
-    key: zod.string().describe('A key or a combination (e.g., "Enter", "Control+A", "Control+Shift+R"). Modifiers: Control, Shift, Alt, Meta'),
+    key: zod
+      .string()
+      .describe(
+        'A key or a combination (e.g., "Enter", "Control+A", "Control+Shift+R"). Modifiers: Control, Shift, Alt, Meta',
+      ),
   }),
   zod.object({
     action: zod.literal('handle_dialog'),
-    dialogAction: zod.enum(['accept', 'dismiss']).describe('Whether to dismiss or accept the dialog'),
-    promptText: zod.string().optional().describe('Optional prompt text to enter into the dialog.'),
+    dialogAction: zod
+      .enum(['accept', 'dismiss'])
+      .describe('Whether to dismiss or accept the dialog'),
+    promptText: zod
+      .string()
+      .optional()
+      .describe('Optional prompt text to enter into the dialog.'),
   }),
 
   // Navigation actions
   zod.object({
     action: zod.literal('navigate_page'),
-    type: zod.enum(['url', 'back', 'forward', 'reload']).optional().describe('Navigate the page by URL, back or forward in history, or reload.'),
+    type: zod
+      .enum(['url', 'back', 'forward', 'reload'])
+      .optional()
+      .describe(
+        'Navigate the page by URL, back or forward in history, or reload.',
+      ),
     url: zod.string().optional().describe('Target URL (only type=url)'),
-    ignoreCache: zod.boolean().optional().describe('Whether to ignore cache on reload.'),
+    ignoreCache: zod
+      .boolean()
+      .optional()
+      .describe('Whether to ignore cache on reload.'),
     ...timeoutParam,
   }),
   zod.object({
@@ -199,15 +273,26 @@ const actionSchemas = [
     url: zod.string().describe('URL to load in a new page.'),
     ...timeoutParam,
   }),
-  zod.object({ action: zod.literal('list_pages') }),
+  zod.object({action: zod.literal('list_pages')}),
   zod.object({
     action: zod.literal('select_page'),
-    pageIdx: zod.number().describe('The index of the page to select. Call list_pages to get available pages.'),
-    bringToFront: zod.boolean().optional().describe('Whether to focus the page and bring it to the top.'),
+    pageIdx: zod
+      .number()
+      .describe(
+        'The index of the page to select. Call list_pages to get available pages.',
+      ),
+    bringToFront: zod
+      .boolean()
+      .optional()
+      .describe('Whether to focus the page and bring it to the top.'),
   }),
   zod.object({
     action: zod.literal('close_page'),
-    pageIdx: zod.number().describe('The index of the page to close. Call list_pages to list pages.'),
+    pageIdx: zod
+      .number()
+      .describe(
+        'The index of the page to close. Call list_pages to list pages.',
+      ),
   }),
   zod.object({
     action: zod.literal('resize_page'),
@@ -223,69 +308,166 @@ const actionSchemas = [
   // Debugging actions
   zod.object({
     action: zod.literal('take_snapshot'),
-    verbose: zod.boolean().optional().describe('Whether to include all possible information available in the full a11y tree. Default is false.'),
+    verbose: zod
+      .boolean()
+      .optional()
+      .describe(
+        'Whether to include all possible information available in the full a11y tree. Default is false.',
+      ),
     ...filePathParam,
   }),
   zod.object({
     action: zod.literal('take_screenshot'),
-    format: zod.enum(['png', 'jpeg', 'webp']).default('png').describe('Type of format to save the screenshot as. Default is "png"'),
-    quality: zod.number().min(0).max(100).optional().describe('Compression quality for JPEG and WebP formats (0-100). Ignored for PNG.'),
-    uid: zod.string().optional().describe('The uid of an element to screenshot. If omitted takes a page screenshot.'),
-    fullPage: zod.boolean().optional().describe('If set to true takes a screenshot of the full page instead of the currently visible viewport. Incompatible with uid.'),
+    format: zod
+      .enum(['png', 'jpeg', 'webp'])
+      .default('png')
+      .describe('Type of format to save the screenshot as. Default is "png"'),
+    quality: zod
+      .number()
+      .min(0)
+      .max(100)
+      .optional()
+      .describe(
+        'Compression quality for JPEG and WebP formats (0-100). Ignored for PNG.',
+      ),
+    uid: zod
+      .string()
+      .optional()
+      .describe(
+        'The uid of an element to screenshot. If omitted takes a page screenshot.',
+      ),
+    fullPage: zod
+      .boolean()
+      .optional()
+      .describe(
+        'If set to true takes a screenshot of the full page instead of the currently visible viewport. Incompatible with uid.',
+      ),
     ...filePathParam,
   }),
   zod.object({
     action: zod.literal('evaluate_script'),
-    function: zod.string().describe('A JavaScript function declaration to be executed in the page. Example: `() => document.title`'),
-    args: zod.array(zod.object({
-      uid: zod.string().describe('The uid of an element on the page from the page content snapshot'),
-    })).optional().describe('An optional list of arguments to pass to the function.'),
+    function: zod
+      .string()
+      .describe(
+        'A JavaScript function declaration to be executed in the page. Example: `() => document.title`',
+      ),
+    args: zod
+      .array(
+        zod.object({
+          uid: zod
+            .string()
+            .describe(
+              'The uid of an element on the page from the page content snapshot',
+            ),
+        }),
+      )
+      .optional()
+      .describe('An optional list of arguments to pass to the function.'),
   }),
   zod.object({
     action: zod.literal('list_console_messages'),
     ...paginationParams,
-    types: zod.array(zod.enum(FILTERABLE_MESSAGE_TYPES)).optional().describe('Filter messages by type.'),
-    includePreservedMessages: zod.boolean().default(false).optional().describe('Set to true to return preserved messages over the last 3 navigations.'),
+    types: zod
+      .array(zod.enum(FILTERABLE_MESSAGE_TYPES))
+      .optional()
+      .describe('Filter messages by type.'),
+    includePreservedMessages: zod
+      .boolean()
+      .default(false)
+      .optional()
+      .describe(
+        'Set to true to return preserved messages over the last 3 navigations.',
+      ),
   }),
   zod.object({
     action: zod.literal('get_console_message'),
-    msgid: zod.number().describe('The msgid of a console message from list_console_messages.'),
+    msgid: zod
+      .number()
+      .describe('The msgid of a console message from list_console_messages.'),
   }),
 
   // Network actions
   zod.object({
     action: zod.literal('list_network_requests'),
     ...paginationParams,
-    resourceTypes: zod.array(zod.enum(FILTERABLE_RESOURCE_TYPES)).optional().describe('Filter requests by resource type.'),
-    includePreservedRequests: zod.boolean().default(false).optional().describe('Set to true to return preserved requests over the last 3 navigations.'),
+    resourceTypes: zod
+      .array(zod.enum(FILTERABLE_RESOURCE_TYPES))
+      .optional()
+      .describe('Filter requests by resource type.'),
+    includePreservedRequests: zod
+      .boolean()
+      .default(false)
+      .optional()
+      .describe(
+        'Set to true to return preserved requests over the last 3 navigations.',
+      ),
   }),
   zod.object({
     action: zod.literal('get_network_request'),
-    reqid: zod.number().optional().describe('The reqid of the network request. If omitted returns the currently selected request in DevTools Network panel.'),
+    reqid: zod
+      .number()
+      .optional()
+      .describe(
+        'The reqid of the network request. If omitted returns the currently selected request in DevTools Network panel.',
+      ),
   }),
 
   // Emulation actions
   zod.object({
     action: zod.literal('emulate'),
-    networkConditions: zod.enum(throttlingOptions).optional().describe('Throttle network. Set to "No emulation" to disable.'),
-    cpuThrottlingRate: zod.number().min(1).max(20).optional().describe('CPU slowdown factor. Set to 1 to disable throttling.'),
-    geolocation: zod.object({
-      latitude: zod.number().min(-90).max(90).describe('Latitude between -90 and 90.'),
-      longitude: zod.number().min(-180).max(180).describe('Longitude between -180 and 180.'),
-    }).nullable().optional().describe('Geolocation to emulate. Set to null to clear.'),
+    networkConditions: zod
+      .enum(throttlingOptions)
+      .optional()
+      .describe('Throttle network. Set to "No emulation" to disable.'),
+    cpuThrottlingRate: zod
+      .number()
+      .min(1)
+      .max(20)
+      .optional()
+      .describe('CPU slowdown factor. Set to 1 to disable throttling.'),
+    geolocation: zod
+      .object({
+        latitude: zod
+          .number()
+          .min(-90)
+          .max(90)
+          .describe('Latitude between -90 and 90.'),
+        longitude: zod
+          .number()
+          .min(-180)
+          .max(180)
+          .describe('Longitude between -180 and 180.'),
+      })
+      .nullable()
+      .optional()
+      .describe('Geolocation to emulate. Set to null to clear.'),
   }),
 
   // Performance actions
   zod.object({
     action: zod.literal('performance_start_trace'),
-    reload: zod.boolean().describe('Determines if the page should be automatically reloaded once tracing starts.'),
-    autoStop: zod.boolean().describe('Determines if the trace recording should be automatically stopped.'),
+    reload: zod
+      .boolean()
+      .describe(
+        'Determines if the page should be automatically reloaded once tracing starts.',
+      ),
+    autoStop: zod
+      .boolean()
+      .describe(
+        'Determines if the trace recording should be automatically stopped.',
+      ),
   }),
-  zod.object({ action: zod.literal('performance_stop_trace') }),
+  zod.object({action: zod.literal('performance_stop_trace')}),
   zod.object({
     action: zod.literal('performance_analyze_insight'),
-    insightSetId: zod.string().describe('The id for the specific insight set from the trace results.'),
-    insightName: zod.string().describe('The name of the Insight (e.g., "DocumentLatency" or "LCPBreakdown").'),
+    insightSetId: zod
+      .string()
+      .describe('The id for the specific insight set from the trace results.'),
+    insightName: zod
+      .string()
+      .describe(
+        'The name of the Insight (e.g., "DocumentLatency" or "LCPBreakdown").',
+      ),
   }),
 ] as const;
 
@@ -370,12 +552,12 @@ const actionCategories: Record<string, ToolCategory> = {
 
 function buildHelpText(enabledActions: string[]): string {
   const sections: Record<string, string[]> = {
-    'Input': [],
-    'Navigation': [],
-    'Debugging': [],
-    'Network': [],
-    'Emulation': [],
-    'Performance': [],
+    Input: [],
+    Navigation: [],
+    Debugging: [],
+    Network: [],
+    Emulation: [],
+    Performance: [],
   };
 
   const categoryNames: Record<ToolCategory, string> = {
@@ -388,32 +570,52 @@ function buildHelpText(enabledActions: string[]): string {
   };
 
   const actionDocs: Record<string, string> = {
-    click: '{"action": "click", "uid": "..."} - Click element. Add "dblClick": true for double click.',
+    click:
+      '{"action": "click", "uid": "..."} - Click element. Add "dblClick": true for double click.',
     hover: '{"action": "hover", "uid": "..."} - Hover over element.',
     fill: '{"action": "fill", "uid": "...", "value": "..."} - Type into input/textarea or select option.',
     drag: '{"action": "drag", "from_uid": "...", "to_uid": "..."} - Drag element onto another.',
-    fill_form: '{"action": "fill_form", "elements": [{"uid": "...", "value": "..."}]} - Fill multiple form fields.',
-    upload_file: '{"action": "upload_file", "uid": "...", "filePath": "..."} - Upload file through input.',
-    press_key: '{"action": "press_key", "key": "Enter"} - Press key. Modifiers: Control+A, Shift+Tab, etc.',
-    handle_dialog: '{"action": "handle_dialog", "dialogAction": "accept"|"dismiss"} - Handle browser dialog.',
-    navigate_page: '{"action": "navigate_page", "url": "..."} - Navigate to URL. Or type: "back"|"forward"|"reload".',
+    fill_form:
+      '{"action": "fill_form", "elements": [{"uid": "...", "value": "..."}]} - Fill multiple form fields.',
+    upload_file:
+      '{"action": "upload_file", "uid": "...", "filePath": "..."} - Upload file through input.',
+    press_key:
+      '{"action": "press_key", "key": "Enter"} - Press key. Modifiers: Control+A, Shift+Tab, etc.',
+    handle_dialog:
+      '{"action": "handle_dialog", "dialogAction": "accept"|"dismiss"} - Handle browser dialog.',
+    navigate_page:
+      '{"action": "navigate_page", "url": "..."} - Navigate to URL. Or type: "back"|"forward"|"reload".',
     new_page: '{"action": "new_page", "url": "..."} - Open URL in new page.',
     list_pages: '{"action": "list_pages"} - List all open pages.',
-    select_page: '{"action": "select_page", "pageIdx": 0} - Select page by index.',
+    select_page:
+      '{"action": "select_page", "pageIdx": 0} - Select page by index.',
     close_page: '{"action": "close_page", "pageIdx": 0} - Close page by index.',
-    resize_page: '{"action": "resize_page", "width": 1280, "height": 720} - Resize page viewport.',
-    wait_for: '{"action": "wait_for", "text": "..."} - Wait for text to appear on page.',
-    take_snapshot: '{"action": "take_snapshot"} - Get page content with element uids. Add "verbose": true for full a11y tree.',
-    take_screenshot: '{"action": "take_screenshot"} - Screenshot viewport. Add "fullPage": true or "uid": "..." for element.',
-    evaluate_script: '{"action": "evaluate_script", "function": "() => document.title"} - Run JS in page.',
-    list_console_messages: '{"action": "list_console_messages"} - List console messages. Filter with "types": ["error"].',
-    get_console_message: '{"action": "get_console_message", "msgid": 0} - Get console message details.',
-    list_network_requests: '{"action": "list_network_requests"} - List network requests. Filter with "resourceTypes": ["fetch"].',
-    get_network_request: '{"action": "get_network_request", "reqid": 0} - Get network request details.',
-    emulate: '{"action": "emulate", "networkConditions": "Slow 3G"} - Emulate network/CPU/geolocation.',
-    performance_start_trace: '{"action": "performance_start_trace", "reload": true, "autoStop": true} - Start performance trace.',
-    performance_stop_trace: '{"action": "performance_stop_trace"} - Stop performance trace.',
-    performance_analyze_insight: '{"action": "performance_analyze_insight", "insightSetId": "...", "insightName": "..."} - Analyze trace insight.',
+    resize_page:
+      '{"action": "resize_page", "width": 1280, "height": 720} - Resize page viewport.',
+    wait_for:
+      '{"action": "wait_for", "text": "..."} - Wait for text to appear on page.',
+    take_snapshot:
+      '{"action": "take_snapshot"} - Get page content with element uids. Add "verbose": true for full a11y tree.',
+    take_screenshot:
+      '{"action": "take_screenshot"} - Screenshot viewport. Add "fullPage": true or "uid": "..." for element.',
+    evaluate_script:
+      '{"action": "evaluate_script", "function": "() => document.title"} - Run JS in page.',
+    list_console_messages:
+      '{"action": "list_console_messages"} - List console messages. Filter with "types": ["error"].',
+    get_console_message:
+      '{"action": "get_console_message", "msgid": 0} - Get console message details.',
+    list_network_requests:
+      '{"action": "list_network_requests"} - List network requests. Filter with "resourceTypes": ["fetch"].',
+    get_network_request:
+      '{"action": "get_network_request", "reqid": 0} - Get network request details.',
+    emulate:
+      '{"action": "emulate", "networkConditions": "Slow 3G"} - Emulate network/CPU/geolocation.',
+    performance_start_trace:
+      '{"action": "performance_start_trace", "reload": true, "autoStop": true} - Start performance trace.',
+    performance_stop_trace:
+      '{"action": "performance_stop_trace"} - Stop performance trace.',
+    performance_analyze_insight:
+      '{"action": "performance_analyze_insight", "insightSetId": "...", "insightName": "..."} - Analyze trace insight.',
   };
 
   for (const action of enabledActions) {
@@ -479,9 +681,12 @@ export function buildCompactTool(options: CompactToolOptions): ToolDefinition {
   // Filter actions based on category flags
   const enabledActions = Object.keys(actionHandlers).filter(action => {
     const category = actionCategories[action];
-    if (category === ToolCategory.EMULATION && !options.categoryEmulation) return false;
-    if (category === ToolCategory.PERFORMANCE && !options.categoryPerformance) return false;
-    if (category === ToolCategory.NETWORK && !options.categoryNetwork) return false;
+    if (category === ToolCategory.EMULATION && !options.categoryEmulation)
+      return false;
+    if (category === ToolCategory.PERFORMANCE && !options.categoryPerformance)
+      return false;
+    if (category === ToolCategory.NETWORK && !options.categoryNetwork)
+      return false;
     return true;
   });
 
@@ -520,7 +725,9 @@ export function buildCompactTool(options: CompactToolOptions): ToolDefinition {
 
       // Check if action is enabled
       if (!enabledActions.includes(params.action)) {
-        throw new Error(`Action "${params.action}" is disabled by category flags.`);
+        throw new Error(
+          `Action "${params.action}" is disabled by category flags.`,
+        );
       }
 
       // Transform params for handle_dialog (rename dialogAction -> action)
@@ -552,6 +759,7 @@ git commit -m "feat: add compact tool schema, dispatcher, and help text"
 ## Task 3: Integrate Compact Tool in Main
 
 **Files:**
+
 - Modify: `src/main.ts:27,105-174`
 
 **Step 1: Add import for compact tool builder**
@@ -600,6 +808,7 @@ git commit -m "feat: conditionally register compact tool based on --compact flag
 ## Task 4: Add Basic Unit Tests
 
 **Files:**
+
 - Create: `tests/tools/compact.test.ts`
 
 **Step 1: Create test file with schema validation tests**
@@ -637,7 +846,11 @@ describe('CompactSchema', () => {
     });
 
     test('accepts click with uid and dblClick', () => {
-      const result = CompactSchema.safeParse({action: 'click', uid: 's1_3', dblClick: true});
+      const result = CompactSchema.safeParse({
+        action: 'click',
+        uid: 's1_3',
+        dblClick: true,
+      });
       assert.strictEqual(result.success, true);
     });
 
@@ -649,7 +862,11 @@ describe('CompactSchema', () => {
 
   describe('fill action', () => {
     test('accepts fill with uid and value', () => {
-      const result = CompactSchema.safeParse({action: 'fill', uid: 's1_5', value: 'hello'});
+      const result = CompactSchema.safeParse({
+        action: 'fill',
+        uid: 's1_5',
+        value: 'hello',
+      });
       assert.strictEqual(result.success, true);
     });
 
@@ -661,17 +878,27 @@ describe('CompactSchema', () => {
 
   describe('navigate_page action', () => {
     test('accepts navigate_page with url', () => {
-      const result = CompactSchema.safeParse({action: 'navigate_page', url: 'https://example.com'});
+      const result = CompactSchema.safeParse({
+        action: 'navigate_page',
+        url: 'https://example.com',
+      });
       assert.strictEqual(result.success, true);
     });
 
     test('accepts navigate_page with type', () => {
-      const result = CompactSchema.safeParse({action: 'navigate_page', type: 'back'});
+      const result = CompactSchema.safeParse({
+        action: 'navigate_page',
+        type: 'back',
+      });
       assert.strictEqual(result.success, true);
     });
 
     test('accepts navigate_page with timeout', () => {
-      const result = CompactSchema.safeParse({action: 'navigate_page', url: 'https://example.com', timeout: 5000});
+      const result = CompactSchema.safeParse({
+        action: 'navigate_page',
+        url: 'https://example.com',
+        timeout: 5000,
+      });
       assert.strictEqual(result.success, true);
     });
   });
@@ -683,26 +910,39 @@ describe('CompactSchema', () => {
     });
 
     test('accepts take_snapshot with verbose', () => {
-      const result = CompactSchema.safeParse({action: 'take_snapshot', verbose: true});
+      const result = CompactSchema.safeParse({
+        action: 'take_snapshot',
+        verbose: true,
+      });
       assert.strictEqual(result.success, true);
     });
   });
 
   describe('list_console_messages action', () => {
     test('accepts with pagination params', () => {
-      const result = CompactSchema.safeParse({action: 'list_console_messages', pageSize: 10, pageIdx: 0});
+      const result = CompactSchema.safeParse({
+        action: 'list_console_messages',
+        pageSize: 10,
+        pageIdx: 0,
+      });
       assert.strictEqual(result.success, true);
     });
 
     test('accepts with types filter', () => {
-      const result = CompactSchema.safeParse({action: 'list_console_messages', types: ['error', 'warn']});
+      const result = CompactSchema.safeParse({
+        action: 'list_console_messages',
+        types: ['error', 'warn'],
+      });
       assert.strictEqual(result.success, true);
     });
   });
 
   describe('emulate action', () => {
     test('accepts with networkConditions', () => {
-      const result = CompactSchema.safeParse({action: 'emulate', networkConditions: 'Slow 3G'});
+      const result = CompactSchema.safeParse({
+        action: 'emulate',
+        networkConditions: 'Slow 3G',
+      });
       assert.strictEqual(result.success, true);
     });
 
@@ -715,19 +955,28 @@ describe('CompactSchema', () => {
     });
 
     test('accepts with null geolocation to clear', () => {
-      const result = CompactSchema.safeParse({action: 'emulate', geolocation: null});
+      const result = CompactSchema.safeParse({
+        action: 'emulate',
+        geolocation: null,
+      });
       assert.strictEqual(result.success, true);
     });
   });
 
   describe('performance_start_trace action', () => {
     test('accepts with reload and autoStop', () => {
-      const result = CompactSchema.safeParse({action: 'performance_start_trace', reload: true, autoStop: true});
+      const result = CompactSchema.safeParse({
+        action: 'performance_start_trace',
+        reload: true,
+        autoStop: true,
+      });
       assert.strictEqual(result.success, true);
     });
 
     test('rejects without required params', () => {
-      const result = CompactSchema.safeParse({action: 'performance_start_trace'});
+      const result = CompactSchema.safeParse({
+        action: 'performance_start_trace',
+      });
       assert.strictEqual(result.success, false);
     });
   });
@@ -808,6 +1057,7 @@ git commit -m "test: add unit tests for compact schema and builder"
 ## Task 5: Add Integration Tests
 
 **Files:**
+
 - Modify: `tests/tools/compact.test.ts`
 
 **Step 1: Add integration tests that use the server**
@@ -821,9 +1071,12 @@ describe('compact tool integration', () => {
   test('help action returns documentation', async () => {
     const server = await startServer(['--compact']);
     try {
-      const result = await server.callTool('chrome_devtools', {params: {action: 'help'}});
+      const result = await server.callTool('chrome_devtools', {
+        params: {action: 'help'},
+      });
       assert.ok(result.content.length > 0);
-      const text = result.content[0].type === 'text' ? result.content[0].text : '';
+      const text =
+        result.content[0].type === 'text' ? result.content[0].text : '';
       assert.ok(text.includes('Chrome DevTools MCP'));
       assert.ok(text.includes('## Input'));
       assert.ok(text.includes('click'));
@@ -854,13 +1107,21 @@ describe('compact tool integration', () => {
   });
 
   test('disabled category actions throw error', async () => {
-    const server = await startServer(['--compact', '--no-category-performance']);
+    const server = await startServer([
+      '--compact',
+      '--no-category-performance',
+    ]);
     try {
       const result = await server.callTool('chrome_devtools', {
-        params: {action: 'performance_start_trace', reload: true, autoStop: true},
+        params: {
+          action: 'performance_start_trace',
+          reload: true,
+          autoStop: true,
+        },
       });
       assert.ok(result.isError);
-      const text = result.content[0].type === 'text' ? result.content[0].text : '';
+      const text =
+        result.content[0].type === 'text' ? result.content[0].text : '';
       assert.ok(text.includes('disabled'));
     } finally {
       await server.close();
@@ -886,6 +1147,7 @@ git commit -m "test: add integration tests for compact tool"
 ## Task 6: Update Documentation
 
 **Files:**
+
 - Modify: `docs/tool-reference.md` (regenerate)
 
 **Step 1: Regenerate tool documentation**
@@ -922,6 +1184,7 @@ Expected: No errors
 Run: `npx @modelcontextprotocol/inspector node build/src/index.js -- --compact`
 
 Verify:
+
 - Single `chrome_devtools` tool appears
 - `{"action": "help"}` returns full documentation
 - `{"action": "take_snapshot"}` works
@@ -938,12 +1201,12 @@ git commit -m "chore: final cleanup for compact mode"
 
 ## Summary
 
-| Task | Description | Files |
-|------|-------------|-------|
-| 1 | Add CLI option | `src/cli.ts` |
-| 2 | Create compact schema | `src/tools/compact.ts` |
-| 3 | Integrate in main | `src/main.ts` |
-| 4 | Add unit tests | `tests/tools/compact.test.ts` |
-| 5 | Add integration tests | `tests/tools/compact.test.ts` |
-| 6 | Update docs | `docs/tool-reference.md` |
-| 7 | Final verification | - |
+| Task | Description           | Files                         |
+| ---- | --------------------- | ----------------------------- |
+| 1    | Add CLI option        | `src/cli.ts`                  |
+| 2    | Create compact schema | `src/tools/compact.ts`        |
+| 3    | Integrate in main     | `src/main.ts`                 |
+| 4    | Add unit tests        | `tests/tools/compact.test.ts` |
+| 5    | Add integration tests | `tests/tools/compact.test.ts` |
+| 6    | Update docs           | `docs/tool-reference.md`      |
+| 7    | Final verification    | -                             |
