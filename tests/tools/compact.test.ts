@@ -8,6 +8,7 @@ import assert from 'node:assert';
 import {describe, test} from 'node:test';
 
 import {CompactSchema, buildCompactTool} from '../../src/tools/compact.js';
+import {startServer} from '../server.js';
 
 describe('CompactSchema', () => {
   describe('help action', () => {
@@ -220,5 +221,85 @@ describe('buildCompactTool', () => {
     });
     assert.ok(!tool.description.includes('emulate'));
     assert.ok(!tool.description.includes('resize_page'));
+  });
+});
+
+describe('compact tool integration', () => {
+  test('help action returns documentation', async () => {
+    const server = await startServer(['--compact']);
+    try {
+      const result = await server.callTool('chrome_devtools', {
+        params: {action: 'help'},
+      });
+      assert.ok(result.content.length > 0);
+      const text =
+        result.content[0].type === 'text' ? (result.content[0].text ?? '') : '';
+      // Help text contains the title and section headers
+      assert.ok(
+        text.includes('Chrome DevTools MCP'),
+        `Expected help text to contain 'Chrome DevTools MCP', got: ${text.substring(0, 200)}`,
+      );
+      assert.ok(
+        text.includes('## Input'),
+        `Expected help text to contain '## Input', got: ${text.substring(0, 500)}`,
+      );
+      assert.ok(
+        text.includes('click'),
+        `Expected help text to contain 'click', got: ${text.substring(0, 500)}`,
+      );
+    } finally {
+      await server.close();
+    }
+  });
+
+  test('take_snapshot action works', async () => {
+    const server = await startServer(['--compact']);
+    try {
+      // First navigate to a page
+      await server.callTool('chrome_devtools', {
+        params: {action: 'navigate_page', url: 'data:text/html,<h1>Test</h1>'},
+      });
+
+      // Then take snapshot
+      const result = await server.callTool('chrome_devtools', {
+        params: {action: 'take_snapshot'},
+      });
+
+      assert.ok(result.content.length > 0);
+      const text = result.content.find(c => c.type === 'text')?.text ?? '';
+      // The snapshot should contain either the text "Test" or "heading" element
+      assert.ok(
+        text.includes('Test') || text.includes('heading'),
+        `Expected snapshot to contain 'Test' or 'heading', got: ${text.substring(0, 500)}`,
+      );
+    } finally {
+      await server.close();
+    }
+  });
+
+  test('disabled category actions throw error', async () => {
+    const server = await startServer([
+      '--compact',
+      '--no-category-performance',
+    ]);
+    try {
+      const result = await server.callTool('chrome_devtools', {
+        params: {
+          action: 'performance_start_trace',
+          reload: true,
+          autoStop: true,
+        },
+      });
+      assert.ok(result.isError, 'Expected result to be an error');
+      const text =
+        result.content[0].type === 'text' ? (result.content[0].text ?? '') : '';
+      // Error message contains "disabled by category flags"
+      assert.ok(
+        text.includes('disabled'),
+        `Expected error to contain 'disabled', got: ${text}`,
+      );
+    } finally {
+      await server.close();
+    }
   });
 });

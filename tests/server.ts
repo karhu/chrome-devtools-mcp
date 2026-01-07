@@ -11,6 +11,10 @@ import http, {
 } from 'node:http';
 import {before, after, afterEach} from 'node:test';
 
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
+import {executablePath} from 'puppeteer';
+
 import {html} from './utils.js';
 
 class TestServer {
@@ -119,4 +123,64 @@ export function serverHooks() {
   });
 
   return server;
+}
+
+/**
+ * Wrapper around MCP client for testing.
+ */
+export interface McpTestServer {
+  callTool(
+    name: string,
+    args: Record<string, unknown>,
+  ): Promise<{
+    content: Array<{type: string; text?: string}>;
+    isError?: boolean;
+  }>;
+  close(): Promise<void>;
+}
+
+/**
+ * Starts an MCP server with the given CLI arguments.
+ * @param args Additional CLI arguments to pass to the server
+ * @returns A wrapper object with callTool and close methods
+ */
+export async function startServer(args: string[] = []): Promise<McpTestServer> {
+  const transport = new StdioClientTransport({
+    command: 'node',
+    args: [
+      'build/src/index.js',
+      '--headless',
+      '--isolated',
+      '--executable-path',
+      executablePath(),
+      ...args,
+    ],
+  });
+  const client = new Client(
+    {
+      name: 'integration-test',
+      version: '1.0.0',
+    },
+    {
+      capabilities: {},
+    },
+  );
+
+  await client.connect(transport);
+
+  return {
+    async callTool(name: string, args: Record<string, unknown>) {
+      const result = await client.callTool({
+        name,
+        arguments: args,
+      });
+      return result as {
+        content: Array<{type: string; text?: string}>;
+        isError?: boolean;
+      };
+    },
+    async close() {
+      await client.close();
+    },
+  };
 }
